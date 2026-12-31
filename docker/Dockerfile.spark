@@ -1,0 +1,12 @@
+# Image Spark 3.5.1 (Java 17) + XGBoost untuk driver dan worker.
+FROM apache/spark:3.5.1-python3
+
+USER root
+COPY docker/requirements-spark.txt /tmp/requirements-spark.txt
+RUN pip3 install --no-cache-dir -r /tmp/requirements-spark.txt
+
+# Kode proyek dipasang lewat volume (/workspace) agar perubahan langsung terlihat.
+WORKDIR /workspace
+ENV PYTHONPATH=/workspace \
+    PYSPARK_PYTHON=python3 \
+    PYSPARK_DRIVER_PYTHON=python3

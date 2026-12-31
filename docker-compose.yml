@@ -1,0 +1,61 @@
+# Cluster Spark standalone: 1 master + 3 worker.
+#
+#   docker compose up -d --build
+#   Spark UI master : http://localhost:8080
+#   Jalankan job    : bash scripts/run_cluster.sh --benchmark 1,2,3
+#   Hentikan        : docker compose down
+#
+# Catatan: xgboost.spark membutuhkan jumlah slot (core) kosong >= num_workers pada saat training.
+# Total core di sini = 3 worker x 2 core = 6. Sesuaikan SPARK_WORKER_CORES dengan mesin Anda.
+
+x-spark-base: &spark-base
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.spark
+  image: dbd-spark-xgb:3.5.1
+  user: root
+  volumes:
+    - .:/workspace
+  networks: [spark-net]
+
+x-spark-worker: &spark-worker
+  <<: *spark-base
+  depends_on: [spark-master]
+  environment:
+    SPARK_WORKER_CORES: "2"
+    SPARK_WORKER_MEMORY: "2g"
+
+services:
+  spark-master:
+    <<: *spark-base
+    container_name: spark-master
+    hostname: spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master --port 7077 --webui-port 8080
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+
+  spark-worker-1:
+    <<: *spark-worker
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081
+    ports: ["8081:8081"]
+
+  spark-worker-2:
+    <<: *spark-worker
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8082
+    ports: ["8082:8082"]
+
+  spark-worker-3:
+    <<: *spark-worker
+    container_name: spark-worker-3
+    hostname: spark-worker-3
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8083
+    ports: ["8083:8083"]
+
+networks:
+  spark-net:
+    driver: bridge
