@@ -1,6 +1,6 @@
 ﻿streamlit>=1.50
 pandas>=2.0,<2.3
 numpy>=1.24,<2
-pyarrow>=14
+pyarrow>=14,<18
 pyyaml>=6
 xgboost>=2.1,<3
