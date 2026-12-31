@@ -1,23 +1,6 @@
-# Versi yang diuji (Python 3.11, Java 17). Python 3.13 TIDAK disarankan: Spark 3.5 belum mendukungnya.
-# xgboost 2.1.x dipasangkan dengan pyspark 3.5.x (xgboost >= 3 membutuhkan pyspark 4).
-# scikit-learn < 1.7 diperlukan agar XGBRegressor.save_model() berfungsi pada xgboost 2.1.
-pyspark==3.5.1
-xgboost==2.1.4
-scikit-learn>=1.4,<1.7
+﻿streamlit>=1.50
 pandas>=2.0,<2.3
 numpy>=1.24,<2
-pyarrow>=14,<18
+pyarrow>=14
 pyyaml>=6
-statsmodels>=0.14
-optuna>=3.5
-shap>=0.45
-matplotlib>=3.7
-
-streamlit>=1.50   # aplikasi dashboard (app.py); altair & pydeck ikut terpasang
-
-# opsional
-geopandas>=0.14        # peta choropleth (data Kalbar + shapefile)
-jupyter>=1.0           # menjalankan notebook
-nbconvert>=7
-ipykernel>=6
-pytest>=7
+xgboost>=2.1,<3
